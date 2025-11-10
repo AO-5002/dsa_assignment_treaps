@@ -99,13 +99,13 @@ public class TreapMap<K extends Comparable<K>, V> implements Iterable<Map.Entry<
         return new Iterator<Map.Entry<K,V>>(){
             Deque<Node<K,V>> st = init();
             private Deque<Node<K,V>> init(){
-                Deque<Node<K,V>> d = new ArrayDeque<>();
-                pushLeft(root, d);
-                return d;
+                Deque<Node<K,V>> dequeue = new ArrayDeque<>();
+                pushLeft(root, dequeue);
+                return dequeue;
             }
 
-            private void pushLeft(Node<K,V> t, Deque<Node<K,V>> d){
-                while (t != null){ d.push(t); t = t.left; }
+            private void pushLeft(Node<K,V> node, Deque<Node<K,V>> d){
+                while (node != null){ d.push(node); node = node.left; }
             }
 
             public boolean hasNext(){ return !st.isEmpty(); }
