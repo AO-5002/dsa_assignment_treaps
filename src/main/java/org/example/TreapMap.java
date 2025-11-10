@@ -17,17 +17,17 @@ public class TreapMap<K extends Comparable<K>, V> implements Iterable<Map.Entry<
     private Node<K,V> root;
 
     /* ================= Rotations ================= */
-    private Node<K,V> rotateRight(Node<K,V> y) {
-        Node<K,V> x = y.left;
-        y.left = x.right;
-        x.right = y;
-        return x;
+    private Node<K,V> rotateRight(Node<K,V> node) {
+        Node<K,V> rotate = node.left;
+        node.left = rotate.right;
+        rotate.right = node;
+        return rotate;
     }
-    private Node<K,V> rotateLeft(Node<K,V> x) {
-        Node<K,V> y = x.right;
-        x.right = y.left;
-        y.left = x;
-        return y;
+    private Node<K,V> rotateLeft(Node<K,V> node) {
+        Node<K,V> rotate = node.right;
+        node.right = rotate.left;
+        rotate.left = node;
+        return rotate;
     }
 
     /* ================= Insert / Put ================= */
@@ -39,57 +39,55 @@ public class TreapMap<K extends Comparable<K>, V> implements Iterable<Map.Entry<
 
     static final class Holder<V> { boolean set; V val; }
 
-    private Node<K,V> insert(Node<K,V> t, K k, V v, Holder<V> old) {
+    private Node<K,V> insert(Node<K,V> node, K k, V v, Holder<V> old) {
         // TODO: BST insert by key; if exists, replace value (set Holder) and return
         // On unwind, rotate if child priority > parent priority to restore heap
-        if (t == null) {
+        if (node == null) {
             return new Node<>(k, v, new Random().nextInt());
         }
-        int c = k.compareTo(t.key);
+        int c = k.compareTo(node.key);
         if (c < 0) {
-            t.left = insert(t.left, k, v, old);
-            if (t.left.pri > t.pri) {
-                t = rotateRight(t);
+            node.left = insert(node.left, k, v, old);
+            if (node.left.pri > node.pri) {
+                node = rotateRight(node);
             }
         } else if (c > 0) {
-            t.right = insert(t.right, k, v, old);
-            if (t.right.pri > t.pri) {
-                t = rotateLeft(t);
+            node.right = insert(node.right, k, v, old);
+            if (node.right.pri > node.pri) {
+                node = rotateLeft(node);
             }
         } else {
             old.set = true;
-            old.val = t.val;
-            t.val = v;
+            old.val = node.val;
+            node.val = v;
         }
-        return t;
+        return node;
     }
 
     /* ================= Get / GetOrDefault / Increment ================= */
     public V get(K key) {
         // TODO: standard BST search; return value or null
-        Node<K,V> t = root;
-        while (t != null) {
-            int c = key.compareTo(t.key);
-            if (c < 0) {
-                t = t.left;
-            } else if (c > 0) {
-                t = t.right;
+        Node<K,V> node = root;
+        while (node != null) {
+            int compareVal = key.compareTo(node.key);
+            if (compareVal < 0) {
+                node = node.left;
+            } else if (compareVal > 0) {
+                node = node.right;
             } else {
-                return t.val;
+                return node.val;
             }
         }
         return null;
     }
 
-
-
     /** Convenience for word-count where V = Integer. */
     @SuppressWarnings("unchecked")
     public void increment(K key) {
         // TODO: if key exists, ++value; else put(key, 1)
-        V v = get(key);
-        if (v != null) {
-            put(key, (V) Integer.valueOf(((Integer) v) + 1));
+        V value = get(key);
+        if (value != null) {
+            put(key, (V) Integer.valueOf(((Integer) value) + 1));
         } else {
             put(key, (V) Integer.valueOf(1));
         }
@@ -105,9 +103,11 @@ public class TreapMap<K extends Comparable<K>, V> implements Iterable<Map.Entry<
                 pushLeft(root, d);
                 return d;
             }
+
             private void pushLeft(Node<K,V> t, Deque<Node<K,V>> d){
                 while (t != null){ d.push(t); t = t.left; }
             }
+
             public boolean hasNext(){ return !st.isEmpty(); }
             public Map.Entry<K,V> next(){
                 if (!hasNext()) throw new NoSuchElementException();
